@@ -3,6 +3,7 @@ import { createContext, useReducer } from "react";
 export const PostList = createContext({
   postList: [],
   addPost: () => {},
+  addInitialPost: () => {},
   deletePost: () => {},
 });
 
@@ -12,6 +13,8 @@ const postListReducer = (currPostList, action) => {
     newPostList = currPostList.filter(
       (post) => post.id !== action.payload.postId,
     );
+  } else if (action.type == "ADD_INITIAL_POST") {
+    newPostList = action.payload.posts;
   } else if (action.type == "ADD_POST") {
     newPostList = [action.payload, ...currPostList];
   }
@@ -19,10 +22,7 @@ const postListReducer = (currPostList, action) => {
 };
 
 const PostListProvider = ({ children }) => {
-  const [postList, dispatchPostList] = useReducer(
-    postListReducer,
-    DEFAULT_POST_LIST,
-  );
+  const [postList, dispatchPostList] = useReducer(postListReducer, []);
 
   const addPost = (userId, postTitle, body, reactions, tags) => {
     dispatchPostList({
@@ -38,6 +38,15 @@ const PostListProvider = ({ children }) => {
     });
   };
 
+  const addInitialPost = (posts) => {
+    dispatchPostList({
+      type: "ADD_INITIAL_POST",
+      payload: {
+        posts,
+      },
+    });
+  };
+
   const deletePost = (postId) => {
     dispatchPostList({
       type: "DELETE_POST",
@@ -47,30 +56,16 @@ const PostListProvider = ({ children }) => {
 
   return (
     <PostList.Provider
-      value={{ postList: postList, addPost: addPost, deletePost: deletePost }}
+      value={{
+        postList: postList,
+        addPost: addPost,
+        addInitialPost: addInitialPost,
+        deletePost: deletePost,
+      }}
     >
       {children}
     </PostList.Provider>
   );
 };
-
-const DEFAULT_POST_LIST = [
-  {
-    id: "1",
-    title: "Going to Mumbai",
-    body: "Hi Friends I am going to Mumbai for Vacation",
-    reactions: "2",
-    userId: "user-9",
-    tags: ["vacation", "mumbai", "enjoying"],
-  },
-  {
-    id: "2",
-    title: "Pass",
-    body: "Hi Friends I have cleared exam",
-    reactions: "4",
-    userId: "user-2",
-    tags: ["scholar", "study", "graduate"],
-  },
-];
 
 export default PostListProvider;
