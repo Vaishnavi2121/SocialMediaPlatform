@@ -24,8 +24,8 @@ const Post = ({ post }) => {
           </span>
         ))}
         <div className="alert alert-success reactions" role="alert">
-          👍 {post.reactions.likes} Likes | 👎 {post.reactions.dislikes}{" "}
-          Dislikes
+          👍 {post.reactions?.likes ?? 0} Likes | 👎{" "}
+          {post.reactions?.dislikes ?? 0} Dislikes
         </div>
       </div>
     </div>
