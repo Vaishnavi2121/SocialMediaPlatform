@@ -49,28 +49,6 @@ const PostListProvider = ({ children }) => {
 
   const [fetching, setFetching] = useState(false);
 
-  useEffect(() => {
-    setFetching(true);
-    const controller = new AbortController();
-    fetch("https://dummyjson.com/posts", {
-      signal: controller.signal,
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        addInitialPost(data.posts);
-        setFetching(false);
-      })
-      .catch((err) => {
-        if (err.name !== "AbortError") {
-          console.error(err);
-        }
-      });
-
-    return () => {
-      controller.abort();
-    };
-  }, []);
-
   return (
     <PostList.Provider
       value={{
